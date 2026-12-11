@@ -33,6 +33,8 @@ pub struct SyncCapabilities {
     pub account_sessions: u8,
     pub seen_videos: u8,
     pub seen_posts: u8,
+    /// Videos hidden from subscription feeds with "Don't want to watch".
+    pub hidden_videos: u8,
     pub watch_stats: u8,
     pub live_reminders: u8,
     pub external_media_positions: u8,

@@ -297,7 +297,7 @@ features they can use.
 | `key_pairing`                                                                                                                                           | [Secure device pairing](#secure-device-pairing)                    |
 | `bulk_sync`                                                                                                                                             | Plaintext subscriptions and watch history accept bulk uploads      |
 | `history_page_size`                                                                                                                                     | Maximum page size for plaintext watch history                      |
-| `seen_videos`, `seen_posts`, `seen_rss_items`, `watch_stats`, `live_reminders`, `external_media_positions`, `notification_dismissals`, `sync_deletions` | The matching [collection](#collections) exists                     |
+| `seen_videos`, `seen_posts`, `hidden_videos`, `seen_rss_items`, `watch_stats`, `live_reminders`, `external_media_positions`, `notification_dismissals`, `sync_deletions` | The matching [collection](#collections) exists                     |
 | `separate_profiles`                                                                                                                                     | [Separate profiles](#separate-profiles) have their own collections |
 
 ### Encrypted sync
@@ -330,6 +330,7 @@ features they can use.
 | `subscriptions`, `playlistBookmarks`                      | 16 MiB     |                            |
 | `seenVideos`                                              | 16 MiB     | `seen_videos`              |
 | `seenPosts`                                               | 16 MiB     | `seen_posts`               |
+| `hiddenVideos` (videos hidden from subscription feeds)    | 16 MiB     | `hidden_videos`            |
 | `seenRssItems`                                            | 16 MiB     | `seen_rss_items`           |
 | `externalMediaPositions` (media opened by URL)            | 16 MiB     | `external_media_positions` |
 | `syncDeletions` (deletions confirmed on a device)         | 16 MiB     | `sync_deletions`           |
@@ -342,10 +343,10 @@ that sync `seenVideos` cannot erase post marks.
 #### Separate profiles
 
 Clients store the subscriptions, history, playlists, watch statistics, saved
-playlists and seen videos and posts of a separate profile in
+playlists, seen videos and posts, and hidden videos of a separate profile in
 `subscriptions.<scope>`, `history.<scope>`, `playlists.<scope>`,
-`watchStats.<scope>`, `playlistBookmarks.<scope>`, `seenVideos.<scope>` and
-`seenPosts.<scope>`. Each has the size limit of its base collection.
+`watchStats.<scope>`, `playlistBookmarks.<scope>`, `seenVideos.<scope>`,
+`seenPosts.<scope>` and `hiddenVideos.<scope>`. Each has the size limit of its base collection.
 `separate_profiles` is `2` on servers that accept all of them; servers that
 report `1` lack the saved playlists and seen marks. `<scope>` is the profile ID in lowercase hex, up to 128
 digits. `separateProfiles` holds the names and colors of these profiles. Older

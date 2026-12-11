@@ -83,6 +83,7 @@ pub(crate) fn sync_capabilities() -> SyncCapabilities {
         account_sessions: 1,
         seen_videos: 1,
         seen_posts: 1,
+        hidden_videos: 1,
         watch_stats: 1,
         live_reminders: 1,
         external_media_positions: 1,
@@ -96,7 +97,7 @@ pub(crate) fn sync_capabilities() -> SyncCapabilities {
 }
 
 /// Collections that a separate profile keeps for itself, as `<base>.<scope>`.
-const SCOPED_COLLECTIONS: [&str; 7] = [
+const SCOPED_COLLECTIONS: [&str; 8] = [
     "history",
     "playlists",
     "subscriptions",
@@ -104,6 +105,7 @@ const SCOPED_COLLECTIONS: [&str; 7] = [
     "playlistBookmarks",
     "seenVideos",
     "seenPosts",
+    "hiddenVideos",
 ];
 /// Clients hex-encode the profile ID, which has at most 64 bytes.
 const MAX_SCOPE_LENGTH: usize = 128;
@@ -141,9 +143,8 @@ fn collection_limit(collection: &str) -> HandlerResult<usize> {
         "externalMediaPositions" => Ok(16 * MEBIBYTE),
         // Deletions devices confirmed, so other devices apply them without asking.
         "syncDeletions" => Ok(16 * MEBIBYTE),
-        "subscriptions" | "playlistBookmarks" | "seenVideos" | "seenPosts" | "seenRssItems" => {
-            Ok(16 * MEBIBYTE)
-        }
+        "subscriptions" | "playlistBookmarks" | "seenVideos" | "seenPosts" | "seenRssItems"
+        | "hiddenVideos" => Ok(16 * MEBIBYTE),
         "playlists" | "history" => Ok(MAX_ENCRYPTED_SYNC_BYTES),
         _ => Err(HandlerError::ValidationErrorWithContext(
             "unknown encrypted sync collection".to_owned(),
@@ -625,6 +626,14 @@ mod tests {
         assert_eq!(collection_limit("seenPosts").unwrap(), 16 * MEBIBYTE);
         let capabilities = serde_json::to_value(super::sync_capabilities()).unwrap();
         assert_eq!(capabilities["seen_posts"], 1);
+    }
+
+    #[test]
+    fn hidden_videos_are_an_advertised_encrypted_collection() {
+        assert_eq!(collection_limit("hiddenVideos").unwrap(), 16 * MEBIBYTE);
+        assert_eq!(collection_limit("hiddenVideos.6162").unwrap(), 16 * MEBIBYTE);
+        let capabilities = serde_json::to_value(super::sync_capabilities()).unwrap();
+        assert_eq!(capabilities["hidden_videos"], 1);
     }
 
     #[test]
